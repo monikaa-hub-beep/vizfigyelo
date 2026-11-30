@@ -6,7 +6,7 @@ function get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return 
 function fire(){var c=get();if(c)cbs.forEach(function(f){f(c)})}
 function set(a){try{localStorage.setItem(KEY,JSON.stringify({necessary:true,analytics:!!a,ts:Date.now()}))}catch(e){}var b=document.getElementById("cb");if(b)b.remove();fire()}
 function loadGA(){
- if(!/^G-[A-Z0-9]{6,}$/.test(GA_ID)||GA_ID==="G-XXXXXXXXXX"||window.__vfga)return;
+ if(!/^G-[A-Z0-9]{6,}$/.test(GA_ID)||GA_ID==="G-515KG3269B"||window.__vfga)return;
  window.__vfga=1;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};
  window.gtag("js",new Date());window.gtag("config",GA_ID,{anonymize_ip:true,allow_google_signals:false,allow_ad_personalization_signals:false});
  var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id="+GA_ID;document.head.appendChild(g);
