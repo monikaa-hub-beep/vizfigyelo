@@ -30,10 +30,10 @@ document.body.appendChild(f);
 function banner(){
  if(document.getElementById("cb"))return;
  var b=document.createElement("div");b.id="cb";b.className="card";b.setAttribute("role","dialog");b.setAttribute("aria-label","Süti beállítások");
- b.innerHTML='<b>Sütik és tárolás</b><p class="note" style="margin:.4em 0 0">Az oldal a működéséhez szükséges tárolást használja (például ezt a választásodat). A látogatottsági statisztikát (Google Analytics) csak a hozzájárulásoddal kapcsoljuk be. <a href="'+BASE+'adatvedelem.html">Részletek</a></p><div class="row"><button class="btn alt" id="c0">Csak a szükségesek</button><button class="btn" id="c1">Statisztika engedélyezése</button></div>';
+ b.innerHTML='<b>Sütik és tárolás</b><p class="note" style="margin:.4em 0 0">Az oldal a működéséhez szükséges tárolást használja (például ezt a választásodat). A látogatottsági statisztikát (Google Analytics) csak a hozzájárulásoddal kapcsoljuk be. <a href="'+BASE+'adatvedelem.html">Részletek</a></p><div class="row"><button class="btn alt" id="vfno">Csak a szükségesek</button><button class="btn" id="vfyes">Statisztika engedélyezése</button></div>';
  document.body.appendChild(b);
- document.getElementById("c0").onclick=function(){set(false)};
- document.getElementById("c1").onclick=function(){set(true)};
+ document.getElementById("vfno").onclick=function(){set(false)};
+ document.getElementById("vfyes").onclick=function(){set(true)};
 }
 document.getElementById("ck").onclick=function(e){e.preventDefault();banner()};
 if(!get())banner();else fire();
