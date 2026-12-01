@@ -41,3 +41,6 @@ Add links in `forrasok.html` (see the comment in the "Vízmegtartás szabályai"
 - `collector/forecast.py` fetches a 7-day forecast from Open-Meteo (CC BY 4.0) into `forecast.json`. The free Open-Meteo tier is **non-commercial only**: no ads, no subscriptions (voluntary donations are fine). It is fetched server-side, visitors' browsers never contact Open-Meteo.
 - `modszertan.html` explains measured vs calculated values and lists all sources.
 - Water CSVs: `data/vizugy.csv`, `vizugy2.csv`, `vizugy3.csv` are merged. Poroszló "szivattyútelep bel." is skipped (a pump station's internal water, not the Tisza-tó level). To add Tisza-tó or Fertő gauges, download their CSVs and save as `data/vizugy4.csv`, etc.
+
+## Snow pages
+`collector/forecast.py` also fetches modelled snowfall (daily), snow depth (hourly, noon value) and the past 7 days (Open-Meteo `past_days`). `build_pages.py` writes `ho/<city>.html` ("Mennyi hó esett …? Mikor havazik legközelebb?") with static text and tables. These are model estimates, not measurements; this is stated on the pages.
