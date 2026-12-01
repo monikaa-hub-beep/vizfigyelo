@@ -129,7 +129,7 @@ def page(s, cfg, stations_cfg, updated):
 </head>
 <body data-nav="index.html" data-slug="{slug}" data-url="{url}">
 <main class="w">
-<p class="note"><a href="../index.html">← Összes város és az országos áttekintés</a></p>
+<p class="note"><a href="../index.html">← Összes város és az országos áttekintés</a> · <a href="../ho/{slug}.html">❄ Mennyi hó esett {escape(loc)}? Mikor havazik?</a></p>
 <h1>💧 Mennyi eső esett {escape(loc)}?</h1>
 {head}
 {body}
@@ -146,6 +146,101 @@ def page(s, cfg, stations_cfg, updated):
 </html>
 '''
 
+# ---------- snow pages (ho/<slug>.html): modelled snowfall and snow depth from forecast.json (Open-Meteo) ----------
+WD = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"]
+def dl(d):
+    x = datetime.strptime(d, "%Y-%m-%d"); return f"{MN[x.month - 1]} {x.day}. ({WD[x.weekday()]})"
+def cm(x): return "–" if x is None else fmt(x) + " cm"
+
+def snow_answers(fc, loc):
+    """Plain-text answers (also used in the page text for search engines)."""
+    past = fc.get("past") or {}
+    ps = [v for v in past.get("snow", []) if v is not None]
+    out = {}
+    if ps:
+        tot = round(sum(ps), 1); i = max(range(len(past["snow"])), key=lambda k: past["snow"][k] or 0)
+        if tot > 0:
+            out["past"] = (f"Az elmúlt {len(ps)} napban a modell szerint összesen kb. {fmt(tot)} cm hó esett {loc}, "
+                           f"a legtöbb {dl(past['dates'][i])}: {fmt(past['snow'][i])} cm.")
+        else: out["past"] = f"Az elmúlt {len(ps)} napban a modell nem jelzett havazást {loc}."
+    dep = [v for v in fc.get("depth", []) if v is not None]
+    dd = fc.get("depth") or []
+    if dd and dd[0] is not None:
+        out["depth"] = (f"A modell szerint ma ({dl(fc['dates'][0])}) kb. {fmt(dd[0])} cm hó fedi a talajt {loc}." if dd[0] >= 0.5
+                        else f"A modell szerint ma ({dl(fc['dates'][0])}) nincs számottevő hóréteg {loc}.")
+    nx = [i for i, v in enumerate(fc.get("snow", [])) if v is not None and v >= 0.1]
+    if nx:
+        i = nx[0]; pr = (fc.get("prob") or [None] * 9)[i]
+        out["next"] = (f"A legközelebbi havazás a következő {len(fc['dates'])} napban a modell szerint {dl(fc['dates'][i])} várható {loc}: kb. {fmt(fc['snow'][i])} cm"
+                       + (f", a csapadék esélye {fmt(pr, 0)}%." if pr is not None else "."))
+        tot = round(sum(fc["snow"][j] or 0 for j in nx), 1)
+        out["nexttot"] = f"A következő {len(fc['dates'])} napban összesen kb. {fmt(tot)} cm hó várható."
+    else:
+        out["next"] = f"A következő {len(fc['dates'])} napban a modell nem jelez havazást {loc}."
+    return out
+
+def snow_tables(fc):
+    past = fc.get("past") or {}
+    r1 = "".join(f"<tr><td>{escape(dl(d))}</td><td class=n>{cm(past['snow'][i])}</td><td class=n>{cm(past['depth'][i])}</td><td class=n>{fmt(past['precip'][i])} mm</td></tr>"
+                 for i, d in enumerate(past.get("dates", [])))
+    r2 = "".join(f"<tr><td>{escape(dl(d))}</td><td class=n>{cm(fc['snow'][i])}</td><td class=n>{cm(fc['depth'][i])}</td><td class=n>{fmt(fc['precip'][i])} mm</td>"
+                 f"<td class=n>{'–' if (fc.get('prob') or [None]*9)[i] is None else fmt(fc['prob'][i], 0) + '%'}</td>"
+                 f"<td class=n>{fmt(fc['tmin'][i], 0)} … {fmt(fc['tmax'][i], 0)} °C</td></tr>" for i, d in enumerate(fc["dates"]))
+    t1 = ('<div class="sc"><table><tr><th>Nap</th><th class=n>Esett hó</th><th class=n>Hóréteg (délben)</th><th class=n>Csapadék összesen</th></tr>' + r1 + "</table></div>") if r1 else ""
+    t2 = ('<div class="sc"><table><tr><th>Nap</th><th class=n>Várható hó</th><th class=n>Hóréteg (délben)</th><th class=n>Csapadék összesen</th><th class=n>Csapadék esélye</th><th class=n>Hőmérséklet</th></tr>' + r2 + "</table></div>")
+    return t1, t2
+
+def snow_page(cfg, fc, stations_cfg, upd):
+    slug, loc = cfg["slug"], cfg["loc"]
+    url = f"{SITE}/ho/{slug}.html"
+    title = f"Mennyi hó esett {loc}? Mikor havazik legközelebb? – Vízfigyelő"
+    if fc and fc.get("dates"):
+        A = snow_answers(fc, loc); t1, t2 = snow_tables(fc)
+        desc = f"Mennyi hó esett {loc}, mekkora a hóréteg, és mikor fog havazni? Modellezett hóesés és hóvastagság az elmúlt 7 napra, előrejelzés a következő 7 napra."
+        short = "".join(f"<p>{escape(A[k])}</p>" for k in ("past", "depth", "next", "nexttot") if k in A)
+        body = (f'<div class="card"><h2>Röviden</h2>{short}<p class="note">Modellszámítás (Open-Meteo), nem mérés. Frissítve: {escape(upd)} (UTC).</p></div>'
+                f'<div class="card"><h2>Mennyi hó esett {escape(loc)} az elmúlt napokban?</h2>{t1 or "<p class=note>Nincs adat.</p>"}'
+                f'<p class="note">A „Hóréteg” a talajt borító hó vastagsága a modell szerint, a „Csapadék összesen” az eső és a hó együtt (mm).</p></div>'
+                f'<div class="card"><h2>Mikor fog havazni {escape(loc)}?</h2>{t2}'
+                '<p class="note">Az előrejelzés a következő napokra szól, és napról napra változhat; a hó mennyisége helyenként nagyon eltérhet.</p></div>'
+                f'<div class="card"><h2>Gyakori kérdések</h2>'
+                f'<h3>Mennyi hó esett {escape(loc)}?</h3><p>{escape(A.get("past", "Nincs adat."))}</p>'
+                f'<h3>Mikor fog havazni {escape(loc)}?</h3><p>{escape(A["next"])}</p>'
+                f'<h3>Mekkora most a hóréteg {escape(loc)}?</h3><p>{escape(A.get("depth", "Nincs adat."))}</p>'
+                f'<h3>Miért nem egyezik ez a szomszédos településen látott hóval?</h3><p>A modell kb. 10 km-es rácspontokra számol, ezért a domborzatot, a hóolvadást és a helyi viszonyokat csak durván adja vissza. A pontos hóvastagságot a HungaroMet és a helyi megfigyelők közlései mutatják.</p></div>')
+    else:
+        desc = f"Mennyi hó esett {loc}, és mikor fog havazni? Az adatok betöltése folyamatban van."
+        body = '<div class="card"><p>A hóadatok betöltése folyamatban van, nézz vissza később.</p></div>'
+    others = " · ".join(f'<a href="{c["slug"]}.html">{escape(c["n"])}</a>' for c in stations_cfg if c["slug"] != slug)
+    return f'''<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)}</title>
+<meta name="description" content="{escape(desc, quote=True)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:title" content="{escape(title, quote=True)}">
+<meta property="og:description" content="{escape(desc, quote=True)}">
+<meta property="og:url" content="{url}">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-nav="index.html" data-slug="{slug}" data-url="{url}">
+<main class="w">
+<p class="note"><a href="../index.html">← Összes város és az országos áttekintés</a></p>
+<h1>❄ Mennyi hó esett {escape(loc)}? Mikor havazik legközelebb?</h1>
+<p class="sub">Modellezett hóesés, hóréteg és havazás-előrejelzés. A mért csapadékot (eső és hó együtt) lásd: <a href="../eso/{slug}.html">Mennyi eső esett {escape(loc)}?</a></p>
+{body}
+<div class="card"><h2>Más városok</h2><p>{others}</p></div>
+<p class="note">Forrás: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>), időjárási modellek. A mennyiségek becslések, nem mérések (<a href="../modszertan.html">Módszertan</a>). Hivatalos előrejelzés és figyelmeztetések: <a href="https://www.met.hu/" rel="noopener">HungaroMet</a>.</p>
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>
+'''
+
 def main():
     try: D = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
     except Exception: D = {"stations": [], "updated": ""}
@@ -154,18 +249,25 @@ def main():
     (ROOT / "eso").mkdir(exist_ok=True)
     for cfg in STATIONS:
         (ROOT / "eso" / f"{cfg['slug']}.html").write_text(page(by.get(cfg["n"]), cfg, STATIONS, upd), encoding="utf-8")
+    try: FJ = json.loads((ROOT / "forecast.json").read_text(encoding="utf-8")); FC = FJ.get("stations", {})
+    except Exception: FJ, FC = {}, {}
+    fupd = (FJ.get("updated") or "")[:16].replace("T", " ") or "–"
+    (ROOT / "ho").mkdir(exist_ok=True)
+    for cfg in STATIONS:
+        (ROOT / "ho" / f"{cfg['slug']}.html").write_text(snow_page(cfg, FC.get(cfg["slug"]), STATIONS, fupd), encoding="utf-8")
     # city links on the home page (internal links for visitors and search engines)
     links = " · ".join(f'<a href="eso/{c["slug"]}.html">Mennyi eső esett {escape(c["loc"])}?</a>' for c in STATIONS)
+    snowlinks = " · ".join(f'<a href="ho/{c["slug"]}.html">Mennyi hó esett {escape(c["loc"])}?</a>' for c in STATIONS)
     idx = ROOT / "index.html"; h = idx.read_text(encoding="utf-8")
     if "<!--CITIES-->" in h:
-        h = re.sub(r"<!--CITIES-->.*?<!--/CITIES-->", lambda m: f"<!--CITIES-->{links}<!--/CITIES-->", h, flags=re.S)
+        h = re.sub(r"<!--CITIES-->.*?<!--/CITIES-->", lambda m: f"<!--CITIES-->{links}<br>{snowlinks}<!--/CITIES-->", h, flags=re.S)
         idx.write_text(h, encoding="utf-8")
     # sitemap
     lm = (D.get("updated") or datetime.now().isoformat())[:10]
-    urls = [f"{SITE}/" if p == "index.html" else f"{SITE}/{p}" for p in STATIC_PAGES] + [f"{SITE}/eso/{c['slug']}.html" for c in STATIONS]
+    urls = [f"{SITE}/" if p == "index.html" else f"{SITE}/{p}" for p in STATIC_PAGES] + [f"{SITE}/eso/{c['slug']}.html" for c in STATIONS] + [f"{SITE}/ho/{c['slug']}.html" for c in STATIONS]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
         "".join(f" <url><loc>{u}</loc><lastmod>{lm}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
-    print(f"built {len(STATIONS)} city pages, sitemap with {len(urls)} urls")
+    print(f"built {len(STATIONS)} rain + {len(STATIONS)} snow pages, sitemap with {len(urls)} urls")
 
 if __name__ == "__main__":
     main()

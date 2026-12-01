@@ -14,12 +14,13 @@ ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.open-meteo.com/v1/forecast"
 DAILY = "precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,snowfall_sum"
 DAYS = 7
+PAST = 7        # model analysis of the past days (snowfall, snow depth): estimates, not measurements
 UA = "Vizfigyelo/1.0 (public water site; contact: CHANGE-ME@example.com)"
 OUT = ROOT / "forecast.json"
 
 def fetch(stations):
     q = {"latitude": ",".join(f"{s['la']:.4f}" for s in stations), "longitude": ",".join(f"{s['lo']:.4f}" for s in stations),
-         "daily": DAILY, "timezone": "Europe/Budapest", "forecast_days": str(DAYS)}
+         "daily": DAILY, "hourly": "snow_depth", "timezone": "Europe/Budapest", "forecast_days": str(DAYS), "past_days": str(PAST)}
     url = API + "?" + urllib.parse.urlencode(q, safe=",")
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=60) as r:
         return json.loads(r.read().decode("utf-8"))
@@ -31,8 +32,16 @@ def parse(resp, stations):
     for s, it in zip(stations, items):
         d = it["daily"]; n = len(d["time"])
         def col(k): return [None if v is None else round(float(v), 1) for v in d.get(k, [None] * n)]
-        out[s["slug"]] = {"dates": d["time"], "precip": col("precipitation_sum"), "prob": col("precipitation_probability_max"),
-                          "tmax": col("temperature_2m_max"), "tmin": col("temperature_2m_min"), "snow": col("snowfall_sum")}
+        # snow depth (cm) at 12:00 local time for each day, from the hourly model series
+        h = it.get("hourly") or {}; noon = {}
+        for t, v in zip(h.get("time", []), h.get("snow_depth", [])):
+            if t[11:13] == "12" and v is not None: noon[t[:10]] = round(float(v) * 100, 1)
+        depth = [noon.get(t) for t in d["time"]]
+        cut = max(0, n - DAYS)
+        c = {k: col(k)[cut:] for k in ("precipitation_sum", "precipitation_probability_max", "temperature_2m_max", "temperature_2m_min", "snowfall_sum")}
+        out[s["slug"]] = {"dates": d["time"][cut:], "precip": c["precipitation_sum"], "prob": c["precipitation_probability_max"],
+                          "tmax": c["temperature_2m_max"], "tmin": c["temperature_2m_min"], "snow": c["snowfall_sum"], "depth": depth[cut:],
+                          "past": {"dates": d["time"][:cut], "precip": col("precipitation_sum")[:cut], "snow": col("snowfall_sum")[:cut], "depth": depth[:cut]}}
     return out
 
 def main():
