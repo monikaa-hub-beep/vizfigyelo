@@ -21,6 +21,7 @@ RULES = [
 ]
 ORDER = {"Duna": 0, "Tisza": 1, "Tavak": 2, "Egyéb": 3}
 LAKES = {"2891": "Balaton", "818": "Velencei-tó"}   # station id -> lake (add Tisza-tó, Fertő gauges here once downloaded)
+EXCLUDE = {"121031"}   # station ids never shown (Ercsi: removed on request)
 MIN_READINGS = 3     # a gauge with fewer readings in all files is skipped (e.g. a single odd value)
 TOL24, TOL7 = timedelta(hours=3), timedelta(hours=12)   # how close the reference reading must be to count as "24 h / 7 days ago"
 
@@ -71,6 +72,7 @@ def main():
             m = merged.setdefault(k, {"name": v["name"], "unit": v["unit"], "r": {}}); m["r"].update(v["r"])
     gauges, alltimes = [], []
     for (sid, kind), g in merged.items():
+        if sid in EXCLUDE: continue
         times = sorted(g["r"])
         if len(times) < MIN_READINGS: print(f"skip {g['name']}: only {len(times)} reading(s)", file=sys.stderr); continue
         last = times[-1]; level = g["r"][last]
