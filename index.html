@@ -73,7 +73,7 @@
 <div class="card" id="citc">
  <h2>Mennyi eső esett a te városodban?</h2>
  <p class="note">Minden városnak külön, megosztható oldala van.</p>
- <p id="citl"><!--CITIES--><a href="eso/budapest.html">Mennyi eső esett Budapesten?</a> · <a href="eso/gyor.html">Mennyi eső esett Győrben?</a> · <a href="eso/pecs.html">Mennyi eső esett Pécsett?</a> · <a href="eso/szeged.html">Mennyi eső esett Szegeden?</a> · <a href="eso/debrecen.html">Mennyi eső esett Debrecenben?</a> · <a href="eso/miskolc.html">Mennyi eső esett Miskolcon?</a> · <a href="eso/szombathely.html">Mennyi eső esett Szombathelyen?</a> · <a href="eso/siofok.html">Mennyi eső esett Siófokon?</a><br><a href="ho/budapest.html">Mennyi hó esett Budapesten?</a> · <a href="ho/gyor.html">Mennyi hó esett Győrben?</a> · <a href="ho/pecs.html">Mennyi hó esett Pécsett?</a> · <a href="ho/szeged.html">Mennyi hó esett Szegeden?</a> · <a href="ho/debrecen.html">Mennyi hó esett Debrecenben?</a> · <a href="ho/miskolc.html">Mennyi hó esett Miskolcon?</a> · <a href="ho/szombathely.html">Mennyi hó esett Szombathelyen?</a> · <a href="ho/siofok.html">Mennyi hó esett Siófokon?</a><!--/CITIES--></p>
+ <p id="citl"><!--CITIES--><!--/CITIES--></p>
 </div>
 
 <div class="card" id="cmpc">
@@ -242,7 +242,7 @@ function vzRender(){
  const T=[["Aktuális vízállás",f(g.level,0)+" "+u,"hl"],["24 órás változás",sg(g.c24)+" "+u,""],["7 napos változás",sg(g.c7)+" "+u,""]];
  if(long)T.push(["Legalacsonyabb mért érték ("+g.min.t+")",f(g.min.v,0)+" "+u,""],["Legmagasabb mért érték ("+g.max.t+")",f(g.max.v,0)+" "+u,""]);
  el("vtl").innerHTML=T.map(t=>`<div class="tile ${t[2]}"><b>${t[1]}</b><span>${esc(t[0])}</span></div>`).join("");
- el("vnote").innerHTML=(stale?`<p class="note"><span class="tag now">régebbi adat</span> Ehhez a mérőhelyhez a legutóbbi betöltött adat időpontja ${esc(g.time)}, a többi mérőhelynél frissebb adat van.</p>`:"")+
+ el("vnote").innerHTML=(g.op?`<p class="note">Üzemeltető vízügyi igazgatóság: ${esc(g.op)}.${g.zero!=null?" A mérce nullpontja: "+esc(String(g.zero))+" m Bf.":""}</p>`:"")+(stale?`<p class="note"><span class="tag now">régebbi adat</span> Ehhez a mérőhelyhez a legutóbbi betöltött adat időpontja ${esc(g.time)}, a többi mérőhelynél frissebb adat van.</p>`:"")+
   (long?`<p class="note">A szélsőértékek a(z) ${esc(g.from)} óta betöltött adatokból származnak.</p>`:`<p class="note">Ehhez a mérőhelyhez csak ${span} napnyi adat van betöltve, ezért szélsőértékeket nem mutatunk.</p>`);
  el("vch").innerHTML=`<h3>Napi átlagos vízállás (${u})</h3>`+lineChart(v.dates.slice(n-k),g.v.slice(n-k));
  el("vt").innerHTML="<tr><th>Mérőhely</th><th>Folyó</th><th class=n>Vízállás</th><th class=n>24 óra</th><th class=n>7 nap</th><th>Mérés ideje</th></tr>"+
