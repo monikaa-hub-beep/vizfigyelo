@@ -19,6 +19,9 @@ RULES = [
     (("Győr", "Komárom", "Esztergom", "Óbuda", "Budapest", "Paks", "Mohács", "Baja", "Rajka", "Dunaföldvár", "Szob", "Vác", "Duna"), "Duna", "Duna"),
     (("Záhony", "Tokaj", "Szeged", "Szolnok", "Tiszafüred", "Csongrád", "Vásárosnamény", "Tisza"), "Tisza", "Tisza"),
 ]
+META_FILE = ROOT / "data" / "gauge_meta.json"   # river / operator / gauge zero per station id, made by collector/vizugy_meta.py from OVF's Excel exports
+try: META = json.loads(META_FILE.read_text(encoding="utf-8"))
+except Exception: META = {}
 ORDER = {"Duna": 0, "Tisza": 1, "Tavak": 2, "Egyéb": 3}
 LAKES = {"2891": "Balaton", "818": "Velencei-tó"}   # station id -> lake (add Tisza-tó, Fertő gauges here once downloaded)
 EXCLUDE = {"121031"}   # station ids never shown (Ercsi: removed on request)
@@ -81,7 +84,11 @@ def main():
         daily = {}
         for t in times: daily.setdefault(t.date(), []).append(g["r"][t])
         group, river = ("Tavak", LAKES[sid]) if sid in LAKES else classify(g["name"])
-        gauges.append({"name": g["name"], "id": sid, "kind": kind, "unit": g["unit"], "group": group, "river": river,
+        mt = META.get(sid, {})
+        if sid not in LAKES and mt.get("river"):
+            river = mt["river"]                                   # e.g. Győr is on the Rába, not the Danube
+            if group in ("Duna", "Tisza") and river != group: group = "Egyéb"
+        gauges.append({"name": g["name"], "id": sid, "kind": kind, "unit": g["unit"], "group": group, "river": river, "op": mt.get("op"), "zero": mt.get("zero"),
                        "time": last.strftime("%Y-%m-%d %H:%M"), "from": times[0].strftime("%Y-%m-%d"), "level": level,
                        "c24": None if c24 is None else round(level - c24, 1), "c7": None if c7 is None else round(level - c7, 1),
                        "min": {"v": g["r"][lo], "t": lo.strftime("%Y-%m-%d")}, "max": {"v": g["r"][hi], "t": hi.strftime("%Y-%m-%d")},
