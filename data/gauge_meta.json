@@ -1,0 +1,122 @@
+{
+ "5": {
+  "river": "Duna",
+  "place": "Komárom",
+  "op": "Észak-dunántúli Vízügyi Igazgatóság",
+  "zero": 103.88,
+  "km": 1768.35,
+  "start": "2006.01.01"
+ },
+ "8": {
+  "river": "Duna",
+  "place": "Esztergom",
+  "op": "Észak-dunántúli Vízügyi Igazgatóság",
+  "zero": 100.92,
+  "km": 1718.65,
+  "start": "2007.01.01"
+ },
+ "12": {
+  "river": "Rába",
+  "place": "Győr",
+  "op": "Észak-dunántúli Vízügyi Igazgatóság",
+  "zero": 106.98,
+  "km": 0.447,
+  "start": "1953.01.01"
+ },
+ "549": {
+  "river": "Duna",
+  "place": "Paks",
+  "op": "Közép-dunántúli Vízügyi Igazgatóság",
+  "zero": 85.38,
+  "km": 1531.3,
+  "start": "1868.01.01"
+ },
+ "818": {
+  "river": "Velencei-tó",
+  "place": "Agárd",
+  "op": "Közép-dunántúli Vízügyi Igazgatóság",
+  "zero": 102.62,
+  "km": 1,
+  "start": "1933.06.10"
+ },
+ "1518": {
+  "river": "Tisza",
+  "place": "Záhony",
+  "op": "Felső-Tisza-vidéki Vízügyi Igazgatóság",
+  "zero": 98.14,
+  "km": 627.8,
+  "start": "1860.01.01"
+ },
+ "1719": {
+  "river": "Tisza",
+  "place": "Tokaj",
+  "op": "Észak-magyarországi Vízügyi Igazgatóság",
+  "zero": 89.335,
+  "km": 543.079,
+  "start": "1851.01.01"
+ },
+ "2066": {
+  "river": "Nagykunsági-főcsatorna",
+  "place": "Abádszalók felső Nagykunsági fcs.",
+  "op": "Közép-Tisza-vidéki Vízügyi Igazgatóság",
+  "zero": 80,
+  "km": 0,
+  "start": "1973.01.01"
+ },
+ "2275": {
+  "river": "Tisza",
+  "place": "Szeged",
+  "op": "Alsó-Tisza-vidéki Vízügyi Igazgatóság",
+  "zero": 73.7,
+  "km": 173.6,
+  "start": "1833.01.01"
+ },
+ "2891": {
+  "river": "Balaton",
+  "place": "Tihany rév",
+  "op": "Közép-dunántúli Vízügyi Igazgatóság",
+  "zero": 103.421,
+  "km": 0,
+  "start": "1979.01.01"
+ },
+ "3416": {
+  "river": "Nagykunsági-főcsatorna",
+  "place": "Abádszalók alsó Nagykunsági fcs.",
+  "op": "Közép-Tisza-vidéki Vízügyi Igazgatóság",
+  "zero": 80,
+  "km": 0,
+  "start": "1973.01.01"
+ },
+ "121025": {
+  "river": "Duna",
+  "place": "Óbuda",
+  "op": "Közép-Duna-völgyi Vízügyi Igazgatóság",
+  "zero": 95.35,
+  "km": 1654.5,
+  "start": "1961.01.01"
+ },
+ "150125": {
+  "river": "Duna",
+  "place": "Duna töltés 3+017 országhatár",
+  "op": "Dél-dunántúli Vízügyi Igazgatóság",
+  "zero": 78.33,
+  "km": 1433.3,
+  "start": "1985.01.01"
+ },
+ "180079": {
+  "river": "Tisza",
+  "place": "Tiszafüred (alsó gátőrházi)",
+  "op": "Tiszántúli Vízügyi Igazgatóság",
+  "zero": 83.18,
+  "km": 432.8,
+  "start": "1900.01.01"
+ },
+ "210655": {
+  "river": "Gyálai Holt-Tisza",
+  "place": "Röszke, Röszkei átjáró alvíz",
+  "op": "Alsó-Tisza-vidéki Vízügyi Igazgatóság",
+  "zero": 73.3,
+  "km": 5.922,
+  "start": "2012.10.24"
+ }
+}
