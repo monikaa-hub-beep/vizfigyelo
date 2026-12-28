@@ -54,6 +54,7 @@ def parse_file(path):
             if j < len(r) and r[j].strip() != "":
                 try: v = float(r[j].replace(",", "."))
                 except ValueError: continue
+                if v != v or v in (float("inf"), float("-inf")): continue   # "NaN" text in the export would make vizugy.json invalid JSON
                 data.setdefault((sid, kind), {"name": name, "unit": unit, "r": {}})["r"][t] = v
     return data
 
@@ -102,7 +103,7 @@ def main():
     gauges.sort(key=lambda g: (ORDER[g["group"]], g["name"]))
     out = {"updated": max(alltimes).strftime("%Y-%m-%d %H:%M"), "built": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "source": "Országos Vízügyi Főigazgatóság (OVF), data.vizugy.hu", "dates": dates, "gauges": gauges}
-    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     print(f"wrote {OUT} ({len(gauges)} gauges, {len(dates)} days, last reading {out['updated']})")
 
 if __name__ == "__main__":
